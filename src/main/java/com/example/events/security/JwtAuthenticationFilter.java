@@ -17,7 +17,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override protected void doFilterInternal(HttpServletRequest request,HttpServletResponse response,FilterChain chain)throws ServletException,IOException{
         String header=request.getHeader("Authorization");
         if(header!=null&&header.startsWith("Bearer ")&&SecurityContextHolder.getContext().getAuthentication()==null){
-            try{String token=header.substring(7);var user=users.loadUserByUsername(jwt.subject(token));if(jwt.valid(token,user)){
+            try{String token=header.substring(7);var user=users.loadUserByUsername(jwt.subject(token));if(user.isEnabled()&&jwt.valid(token,user)){
                 var auth=new UsernamePasswordAuthenticationToken(user,null,user.getAuthorities());auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));SecurityContextHolder.getContext().setAuthentication(auth);
             }}catch(RuntimeException ignored){SecurityContextHolder.clearContext();}
         }
